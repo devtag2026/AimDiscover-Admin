@@ -4,304 +4,304 @@ import { useRouter } from "next/navigation";
 import {
   LineChart,
   Line,
-  AreaChart,
-  Area,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
+import { 
+    Users, 
+    Folder, 
+    Package, 
+    Settings, 
+    Plus,
+    UserPlus, 
+    FolderPlus, 
+    PackagePlus,
+    TrendingUp,
+    Activity,
+    Clock
+} from 'lucide-react';
+
 import { useGetDashboardStats } from "@/hooks/useAuth";
 import UsersGrowthChart from "@/components/User/UserGrowthChart";
 import Loader from "@/components/common/Loader/Loader";
+
+// ------------------------------------------
+// Custom Dark Tooltip Component
+// ------------------------------------------
+const CustomTooltip = ({ active, payload, label }) => {
+    if (active && payload && payload.length) {
+        return (
+            <div className="bg-gray-900/95 border border-gray-700 p-3 text-xs rounded-lg shadow-xl backdrop-blur-md">
+                <p className="text-gray-400 font-medium mb-1">{label}</p>
+                <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 rounded-full bg-emerald-500"></div>
+                    <p className="text-gray-100 font-bold">{`${payload[0].name}: ${payload[0].value}`}</p>
+                </div>
+            </div>
+        );
+    }
+    return null;
+};
+
 export default function DashboardPage() {
   const router = useRouter();
-
   const { data, isLoading, isError } = useGetDashboardStats();
 
   const users = data?.data?.totals?.users || 0;
   const categories = data?.data?.totals?.categories || 0;
   const graphData = data?.data?.userGraph || [];
 
-  console.log(users, categories, graphData);
+  if (isLoading) return <Loader text="Loading Analytics..." />;
+  if (isError) return <div className="p-6 text-red-400 bg-red-400/10 rounded-lg border border-red-400/20">Failed to load dashboard data.</div>;
 
-  if (isLoading)
-    return (
-    <Loader text="Loading Dashboard Data..." />
-    );
-  if (isError) return <p>Failed to load dashboard stats.</p>;
+const stats = [
+  {
+    title: "Total Users",
+    value: users,
+    change: "+12.5%",
+    icon: <Users className="w-6 h-6 text-blue-400" />,
+    href: "/dashboard/users",
+    bgHover:
+      "hover:shadow-xl hover:shadow-blue-500/30 hover:border-blue-500/30",
+  },
+  {
+    title: "Active Categories",
+    value: categories,
+    change: "+3.2%",
+    icon: <Folder className="w-6 h-6 text-emerald-400" />,
+    href: "/dashboard/categories",
+    bgHover:
+      "hover:shadow-lg hover:shadow-emerald-500/30 hover:border-emerald-500/30",
+  },
+  {
+    title: "Total Products",
+    value: "0",
+    change: "0%",
+    icon: <Package className="w-6 h-6 text-purple-400" />,
+    href: "/dashboard/products",
+    bgHover:
+      "hover:shadow-lg hover:shadow-purple-500/30 hover:border-purple-500/30",
+  },
+  {
+    title: "System Status",
+    value: "98%",
+    change: "Stable",
+    icon: <Activity className="w-6 h-6 text-amber-400" />,
+    href: "/dashboard/settings",
+    bgHover:
+      "hover:shadow-lg hover:shadow-amber-500/30 hover:border-amber-500/30",
+  },
+];
 
-  console.log(data);
-
-  const stats = [
-    {
-      title: "Users",
-      value: users,
-      change: "+12%",
-      icon: "👥",
-      href: "/dashboard/users",
-      gradient: "from-blue-500 to-blue-600",
-      bgGradient: "from-blue-500/10 to-blue-600/10",
-    },
-    {
-      title: "Categories",
-      value: categories,
-      change: "+3",
-      icon: "📁",
-      href: "/dashboard/categories",
-      gradient: "from-emerald-400 to-emerald-500",
-      bgGradient: "from-emerald-400/10 to-emerald-500/10",
-    },
-    {
-      title: "Products",
-      value: "0",
-      change: "0",
-      icon: "📦",
-      href: "/dashboard/products",
-      gradient: "from-purple-500 to-purple-600",
-      bgGradient: "from-purple-500/10 to-purple-600/10",
-    },
-    {
-      title: "Settings",
-      value: "—",
-      change: "",
-      icon: "⚙️",
-      href: "/dashboard/settings",
-      gradient: "from-gray-500 to-gray-600",
-      bgGradient: "from-gray-500/10 to-gray-600/10",
-    },
-  ];
-
-  const handleCardClick = (href) => {
-    router.push(href);
-  };
 
   return (
-    <div className="space-y-6">
-      {/* Welcome Section */}
-      <div className="bg-gradient-to-r from-emerald-400/10 to-emerald-500/10 border border-emerald-400/20 rounded-xl p-6">
-        <h2 className="text-3xl font-bold text-emerald-300 mb-2">
-          Dashboard Overview
-        </h2>
-        <p className="text-gray-400">
-          Welcome to the admin panel. Manage your users, products, categories,
-          and system settings.
-        </p>
+    <div className="space-y-8 animate-in fade-in duration-500">
+      
+      {/* 1. Header Section with Glass Effect */}
+      <div className="relative overflow-hidden rounded-2xl bg-gray-900 border border-gray-800 p-8">
+        <div className="absolute top-0 right-0 -mt-10 -mr-10 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div className="relative z-10">
+            <h2 className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-400 mb-2">
+            Dashboard Overview
+            </h2>
+            <p className="text-gray-400 max-w-2xl">
+            Welcome back. Here is what's happening with your store performance and user growth today.
+            </p>
+        </div>
       </div>
 
-      {/* Stats Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {stats.map((stat, index) => (
-          <div
-            key={index}
-            onClick={() => handleCardClick(stat.href)}
-            className="group relative bg-gray-900 border border-gray-800 rounded-xl p-6 cursor-pointer transition-all duration-300 hover:border-emerald-400/50 hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1"
-          >
-            {/* Background Gradient */}
-            <div
-              className={`absolute inset-0 bg-gradient-to-br ${stat.bgGradient} rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300`}
-            ></div>
-
-            {/* Content */}
-            <div className="relative">
-              <div className="flex items-start justify-between mb-4">
-                <div
-                  className={`w-12 h-12 rounded-lg bg-gradient-to-br ${stat.gradient} flex items-center justify-center text-2xl shadow-lg`}
-                >
-                  {stat.icon}
-                </div>
-                {stat.change && (
-                  <span className="text-emerald-400 text-sm font-semibold bg-emerald-400/10 px-2 py-1 rounded-md">
-                    {stat.change}
-                  </span>
-                )}
-              </div>
-
-              <h3 className="text-gray-400 text-sm font-medium mb-1">
-                {stat.title}
-              </h3>
-              <p className="text-3xl font-bold text-gray-200 mb-2">
-                {stat.value}
-              </p>
-
-              <div className="flex items-center text-sm text-gray-500 group-hover:text-emerald-400 transition-colors">
-                <span>View Details</span>
-                <span className="ml-1 group-hover:translate-x-1 transition-transform">
-                  →
-                </span>
-              </div>
+      {/* 2. Stats Cards (Refined Look) */}
+     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    {stats.map((stat, index) => (
+      <div
+        key={index}
+        onClick={() => router.push(stat.href)}
+        style={{
+          clipPath: 'polygon(0 0, 100% 0, 100% 65%, 85% 100%, 0 100%)',
+        }}
+        className={`
+            group relative shadow-md bg-gray-900/50 backdrop-blur-sm border border-gray-800 
+            rounded-xl p-6 cursor-pointer transition-all duration-300 
+            hover:-translate-y-1 hover:bg-gray-900 ${stat.bgHover}
+        `}
+      >
+        <div className="flex items-start justify-between mb-4">
+            <div className="p-3 rounded-lg bg-gray-800 border border-gray-700 shadow-inner">
+                {stat.icon}
             </div>
-          </div>
-        ))}
+            {stat.change && (
+              <span className="flex items-center gap-1 text-xs font-semibold text-emerald-400 bg-emerald-400/10 px-2 py-1 rounded-full border border-emerald-400/10">
+                <TrendingUp className="w-3 h-3" />
+                {stat.change}
+              </span>
+            )}
+        </div>
+        <div>
+            <p className="text-gray-400 text-sm font-medium mb-1">{stat.title}</p>
+            <h3 className="text-2xl font-bold text-white tracking-tight">{stat.value}</h3>
+        </div>
       </div>
-
-      {/* Charts Section */}
+    ))}
+  </div>
+      {/* 3. Charts Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* User Growth Chart */}
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-6">
-          <div className="mb-6">
-            <h3 className="text-xl font-bold text-emerald-300 mb-1">
-              User Growth
-            </h3>
-            <p className="text-sm text-gray-500">
-              New user registrations in the past 30 days
-            </p>
+        {/* User Growth */}
+        <div className="bg-gray-900/50 border border-gray-800 rounded-xl p-6 backdrop-blur-sm">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+                <h3 className="text-lg font-bold text-white">User Growth</h3>
+                <p className="text-sm text-gray-500">Registrations (Last 30 Days)</p>
+            </div>
+            <div className="p-2 bg-gray-800 rounded-lg">
+                <Users className="w-5 h-5 text-gray-400" />
+            </div>
           </div>
-
-          <UsersGrowthChart data={graphData} />
+          <div className="h-[350px]">
+             <UsersGrowthChart data={graphData}/>
+          </div>
         </div>
 
-        {/* Activity Chart */}
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-6">
-          <div className="mb-6">
-            <h3 className="text-xl font-bold text-emerald-300 mb-1">
-              Activity Trend
-            </h3>
-            <p className="text-sm text-gray-500">
-              User activity over the past week
-            </p>
+        {/* Activity Trend */}
+        <div className="bg-gray-900/50 border border-gray-800 rounded-xl p-6 backdrop-blur-sm">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+                <h3 className="text-lg font-bold text-white">Activity Trend</h3>
+                <p className="text-sm text-gray-500">Platform usage (Last 7 Days)</p>
+            </div>
+            <div className="p-2 bg-gray-800 rounded-lg">
+                <Activity className="w-5 h-5 text-gray-400" />
+            </div>
           </div>
 
-          <ResponsiveContainer width="100%" height={250}>
-            <LineChart
-              data={[
-                { day: "Mon", activity: 45 },
-                { day: "Tue", activity: 67 },
-                { day: "Wed", activity: 52 },
-                { day: "Thu", activity: 89 },
-                { day: "Fri", activity: 95 },
-                { day: "Sat", activity: 78 },
-                { day: "Sun", activity: 62 },
-              ]}
-            >
-              <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
-              <XAxis
-                dataKey="day"
-                stroke="#9ca3af"
-                style={{ fontSize: "12px" }}
-              />
-              <YAxis stroke="#9ca3af" style={{ fontSize: "12px" }} />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: "#1f2937",
-                  border: "1px solid #374151",
-                  borderRadius: "8px",
-                  color: "#e5e7eb",
-                }}
-              />
-              <Line
-                type="monotone"
-                dataKey="activity"
-                stroke="#10b981"
-                strokeWidth={3}
-                dot={{ fill: "#10b981", r: 5 }}
-                activeDot={{ r: 7 }}
-              />
-            </LineChart>
-          </ResponsiveContainer>
+          <div className="h-[300px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+                <LineChart
+                data={[
+                    { day: "Mon", activity: 45 },
+                    { day: "Tue", activity: 67 },
+                    { day: "Wed", activity: 52 },
+                    { day: "Thu", activity: 89 },
+                    { day: "Fri", activity: 95 },
+                    { day: "Sat", activity: 78 },
+                    { day: "Sun", activity: 62 },
+                ]}
+                margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+                >
+                <defs>
+                    <linearGradient id="colorActivity" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#10b981" stopOpacity={0.3}/>
+                        <stop offset="95%" stopColor="#10b981" stopOpacity={0}/>
+                    </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#374151" vertical={false} />
+                <XAxis 
+                    dataKey="day" 
+                    stroke="#6b7280" 
+                    fontSize={12} 
+                    tickLine={false}
+                    axisLine={false}
+                    dy={10}
+                />
+                <YAxis 
+                    stroke="#6b7280" 
+                    fontSize={12} 
+                    tickLine={false}
+                    axisLine={false}
+                />
+                <Tooltip content={<CustomTooltip />} />
+                <Line
+                    type="monotone"
+                    dataKey="activity"
+                    name="Activity"
+                    stroke="#10b981"
+                    strokeWidth={3}
+                    dot={{ fill: "#10b981", strokeWidth: 2, r: 4, stroke: "#0f172a" }}
+                    activeDot={{ r: 6, strokeWidth: 0 }}
+                />
+                </LineChart>
+            </ResponsiveContainer>
+          </div>
         </div>
       </div>
 
-      {/* Quick Actions */}
-      <div className="bg-gray-900 border border-gray-800 rounded-xl p-6">
-        <h3 className="text-xl font-bold text-emerald-300 mb-4">
-          Quick Actions
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <button
-            onClick={() => router.push("/dashboard/users")}
-            className="flex items-center gap-3 p-4 bg-gray-800/50 hover:bg-gray-800 border border-gray-700 rounded-lg transition-all group"
-          >
-            <span className="text-2xl">👤</span>
-            <div className="text-left">
-              <p className="text-gray-200 font-medium group-hover:text-emerald-300 transition-colors">
-                Add New User
-              </p>
-              <p className="text-xs text-gray-500">Create user account</p>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        {/* 4. Quick Actions */}
+        <div className="lg:col-span-2 bg-gray-900 border border-gray-800 rounded-xl p-6">
+            <h3 className="text-lg font-bold text-white mb-4">Quick Actions</h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <ActionButton 
+                icon={<UserPlus className="w-5 h-5 text-blue-400" />}
+                title="Add User"
+                desc="Create account"
+                onClick={() => router.push("/dashboard/users")}
+            />
+            <ActionButton 
+                icon={<FolderPlus className="w-5 h-5 text-emerald-400" />}
+                title="Add Category"
+                desc="New collection"
+                onClick={() => router.push("/dashboard/categories")}
+            />
+            <ActionButton 
+                icon={<PackagePlus className="w-5 h-5 text-purple-400" />}
+                title="Add Product"
+                desc="Inventory item"
+                onClick={() => router.push("/dashboard/products")}
+            />
             </div>
-          </button>
-
-          <button
-            onClick={() => router.push("/dashboard/categories")}
-            className="flex items-center gap-3 p-4 bg-gray-800/50 hover:bg-gray-800 border border-gray-700 rounded-lg transition-all group"
-          >
-            <span className="text-2xl">📁</span>
-            <div className="text-left">
-              <p className="text-gray-200 font-medium group-hover:text-emerald-300 transition-colors">
-                Add Category
-              </p>
-              <p className="text-xs text-gray-500">Create new category</p>
-            </div>
-          </button>
-
-          <button
-            onClick={() => router.push("/dashboard/products")}
-            className="flex items-center gap-3 p-4 bg-gray-800/50 hover:bg-gray-800 border border-gray-700 rounded-lg transition-all group"
-          >
-            <span className="text-2xl">📦</span>
-            <div className="text-left">
-              <p className="text-gray-200 font-medium group-hover:text-emerald-300 transition-colors">
-                Add Product
-              </p>
-              <p className="text-xs text-gray-500">Create new product</p>
-            </div>
-          </button>
         </div>
-      </div>
 
-      {/* Recent Activity Feed */}
-      <div className="bg-gray-900 border border-gray-800 rounded-xl p-6">
-        <h3 className="text-xl font-bold text-emerald-300 mb-4">
-          Recent Activity
-        </h3>
-        <div className="space-y-3">
-          {[
-            {
-              action: "New user registered",
-              user: "John Doe",
-              time: "5 minutes ago",
-              icon: "👤",
-              color: "text-blue-400",
-            },
-            {
-              action: "Product added",
-              user: "Admin",
-              time: "23 minutes ago",
-              icon: "📦",
-              color: "text-purple-400",
-            },
-            {
-              action: "Category updated",
-              user: "Admin",
-              time: "1 hour ago",
-              icon: "📁",
-              color: "text-emerald-400",
-            },
-            {
-              action: "Settings changed",
-              user: "Admin",
-              time: "2 hours ago",
-              icon: "⚙️",
-              color: "text-gray-400",
-            },
-          ].map((activity, index) => (
-            <div
-              key={index}
-              className="flex items-center gap-4 p-3 bg-gray-800/30 rounded-lg hover:bg-gray-800/50 transition"
-            >
-              <span className="text-2xl">{activity.icon}</span>
-              <div className="flex-1">
-                <p className="text-gray-200 text-sm font-medium">
-                  {activity.action}
-                </p>
-                <p className="text-gray-500 text-xs">by {activity.user}</p>
-              </div>
-              <span className="text-gray-500 text-xs">{activity.time}</span>
+        {/* 5. Recent Activity (Timeline Style) */}
+        <div className="bg-gray-900 border border-gray-800 rounded-xl p-6">
+            <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-bold text-white">Recent Activity</h3>
+                <Clock className="w-4 h-4 text-gray-500" />
             </div>
-          ))}
+            
+            <div className="space-y-6 relative before:absolute before:left-2.5 before:top-2 before:h-full before:w-[1px] before:bg-gray-800">
+                {[
+                    { action: "New user registered", user: "John Doe", time: "5m ago", color: "bg-blue-500" },
+                    { action: "Product added", user: "Admin", time: "23m ago", color: "bg-purple-500" },
+                    { action: "Category updated", user: "Admin", time: "1h ago", color: "bg-emerald-500" },
+                    { action: "System update", user: "System", time: "2h ago", color: "bg-gray-500" },
+                ].map((item, i) => (
+                    <div key={i} className="relative flex items-start gap-4 pl-8">
+                        {/* Timeline Dot */}
+                        <div className={`absolute left-1.5 top-1.5 w-2 h-2 rounded-full ${item.color} ring-4 ring-gray-900`} />
+                        
+                        <div className="flex-1">
+                            <p className="text-sm font-medium text-gray-200 leading-none mb-1">{item.action}</p>
+                            <p className="text-xs text-gray-500">by <span className="text-gray-400">{item.user}</span></p>
+                        </div>
+                        <span className="text-[10px] font-mono text-gray-600 uppercase">{item.time}</span>
+                    </div>
+                ))}
+            </div>
         </div>
       </div>
     </div>
   );
+}
+
+// ------------------------------------------
+// Sub-component for Quick Action Buttons
+// ------------------------------------------
+function ActionButton({ icon, title, desc, onClick }) {
+    return (
+        <button
+            onClick={onClick}
+            className="flex items-center gap-4 p-4 rounded-xl bg-gray-800/40 border border-gray-700/50 hover:bg-gray-800 hover:border-gray-600 transition-all text-left group"
+        >
+            <div className="p-2.5 rounded-lg bg-gray-900 border border-gray-700 group-hover:scale-110 transition-transform">
+                {icon}
+            </div>
+            <div>
+                <p className="text-sm font-bold text-gray-200 group-hover:text-white">{title}</p>
+                <p className="text-xs text-gray-500">{desc}</p>
+            </div>
+        </button>
+    )
 }

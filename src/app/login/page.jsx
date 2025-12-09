@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useLogin } from "@/hooks/useAuth";
-import { toast } from "react-hot-toast";
 import { Mail, Lock, Eye, EyeOff, Loader2, ArrowRight, AlertCircle } from "lucide-react";
 import { BrutalistButton } from "@/components/common/BrutalistButton";
 export default function LoginPage() {

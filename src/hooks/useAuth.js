@@ -6,6 +6,7 @@ import { toast } from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { dashboardService } from "@/services/dashboardService";
 import { PlanService } from "@/services/planService";
+import { useAuthStore } from "@/store/authStore";
 
 export function useRegister() {
   return useMutation({
@@ -24,31 +25,44 @@ export function useRegister() {
 
 export function useLogin() {
   const router = useRouter();
+
+  const authLogin = useAuthStore((state) => state.login);
+
   return useMutation({
     mutationFn: AuthService.login,
     onSuccess: (response) => {
       const { message, data } = handleResponse(response);
       const { user, accessToken } = data;
-      console.log(data)
-      // ✅ Save token & role
+
+
+      const mappedUser = {
+        id: user.id,
+        email: user.email,
+        firstName: user.firstName ?? user.first_name,
+        lastName: user.lastName ?? user.last_name,
+        avatar: user.avatar,
+        role: (user.user_type || "admin"),
+        createdAt: user.createdAt ?? user.created_at,
+      };
+
+      authLogin(mappedUser, accessToken);
+
       localStorage.setItem("token", accessToken);
       localStorage.setItem("user_type", user.user_type);
 
-     
-      // ✅ Redirect based on role
       if (user.user_type === "admin") {
-         toast.success(message || "Login successful!");
+        toast.success(message || "Login successful!");
         router.push("/dashboard");
       } else {
-        router.push("/login")
-        toast.error("Unauthourized access")
+        toast.error("Unauthorized access");
       }
     },
-
     onError: (error) => {
-      const message = handleError(error);
-      toast.error(message || "Signup failed.");
-      console.error("Signup failed:", message);
+      const msg =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Login failed. Please check your credentials.";
+      toast.error(msg);
     },
   });
 }

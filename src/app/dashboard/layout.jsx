@@ -7,14 +7,17 @@ import Link from "next/link";
 import { LayoutDashboard, Users, FolderOpen, Package, Settings, LogOut, Loader2 } from "lucide-react";
 import Loader from "@/components/common/Loader/Loader";
 import DigitalClock from "@/components/common/AnalogClock";
-
+import { useAuthStore } from "@/store/authStore";
 export default function DashboardLayout({ children }) {
-  const { user, loading, logout } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
 
-  console.log("user data", user);
+ ;
 
+const user = useAuthStore(state => state.user)
+const loading = useAuthStore(state => state.isLoading)
+const logout = useAuthStore(state=>state.logout)
+ console.log("user data", user,loading)
   if (loading) {
     return (
       <Loader text="Loading your dashboard..." />
@@ -27,8 +30,8 @@ export default function DashboardLayout({ children }) {
     { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
     { name: "Users", href: "/dashboard/users", icon: Users },
     { name: "Categories", href: "/dashboard/categories", icon: FolderOpen },
-    { name: "Products", href: "/dashboard/products", icon: Package },
-     { name: "Plans", href: "/dashboard/plans", icon: Settings },
+    { name: "FAQ", href: "/dashboard/faqs", icon: Package },
+    { name: "Plans", href: "/dashboard/plans", icon: Settings },
     { name: "Settings", href: "/dashboard/settings", icon: Settings },
   ];
 
@@ -82,7 +85,7 @@ export default function DashboardLayout({ children }) {
               {/* User Name is now text-sm font-semibold */}
               <p className="text-sm font-semibold text-[#d1f4e0] truncate">{user?.name}</p>
               {/* Email is now standard text-xs */}
-              <p className="text-xs text-[#6b8877] truncate">{user?.email}</p>
+              <p className="text-xs font-semibold text-[#6ee7b7] truncate">{user?.email}</p>
             </div>
           </div>
           
@@ -121,7 +124,7 @@ export default function DashboardLayout({ children }) {
               <div className="px-4 py-2 rounded-lg bg-[#1a2420]/50 border border-[#1a2420]">
                 {/* Welcome message adjusted to text-sm */}
                 <span className="text-sm text-[#9cb3a3]">Welcome back, </span>
-                <span className="text-sm font-semibold text-[#6ee7b7]">{user?.name}</span>
+                <span className="text-sm font-semibold text-[#6ee7b7]">{user?.role}</span>
               </div>
             </div>
           </div>

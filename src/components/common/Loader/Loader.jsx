@@ -14,7 +14,7 @@ const Loader = ({ text = "Loading..." }) => {
 
       {/* Text with Animation */}
       {text && (
-        <div className="text-center space-y-2">
+        <div className="text-center space-y-1">
           <p className="text-xl tracking-wider text-[#6ee7b7] font-pacifico  italic animate-fade-in">
             {text}
           </p>
@@ -22,7 +22,7 @@ const Loader = ({ text = "Loading..." }) => {
           <div className="flex items-center justify-center gap-1">
             <span className="w-2 h-2 bg-[#6ee7b7] rounded-full animate-bounce-dot" style={{ animationDelay: '0ms' }}></span>
             <span className="w-2 h-2 bg-[#6ee7b7] rounded-full animate-bounce-dot" style={{ animationDelay: '150ms' }}></span>
-            <span className="w-2 h-2 bg-[#6ee7b7] rounded-full animate-bounce-dot" style={{ animationDelay: '300ms' }}></span>
+            <span className="w0 h-2 bg-[#6ee7b7] rounded-full animate-bounce-dot" style={{ animationDelay: '300ms' }}></span>
           </div>
         </div>
       )}

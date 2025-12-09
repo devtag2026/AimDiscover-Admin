@@ -106,7 +106,7 @@ export default function CategoriesPage() {
   };
 
   return (
-    <div className="min-h-screen p-6">
+    <div className=" p-6">
       <div className="max-w-7xl mx-auto">
         <div className="bg-[#0a0e0d] rounded-xl border border-[#1a2420] shadow-[0_0_15px_-4px_rgba(0,0,0,0.4)] p-6">
           {/* Header Section */}

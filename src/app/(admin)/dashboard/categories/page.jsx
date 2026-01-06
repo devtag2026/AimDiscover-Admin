@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { Plus } from "lucide-react";
 import toast from "react-hot-toast";
-
+import { useAuthStore } from "@/store/authStore";
 import {
   useGetCategories,
   useCreateCategory,
@@ -34,6 +34,7 @@ export default function CategoriesPage() {
   const categories = data?.categories || [];
   const pagination = data?.pagination || { totalPages: 1, currentPage: 1 };
 
+ 
 
   const handleModalSubmit = async (formData) => {
     try {

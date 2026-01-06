@@ -6,22 +6,34 @@ import { toast } from "react-hot-toast";
 
 
 
-export function useGetPlans({ page = 1, search = "" } = {}) {
+export function useGetPlans({
+  page = 1,
+  search = "",
+  status = "active",
+} = {}) {
   return useQuery({
-    queryKey: ["plans", page, search],
-    queryFn: async () => {
-      const response = await PlanService.getPlans({ page, search });
-      const { data } = handleResponse(response);
-      return data;
-    },
+    queryKey: ["plans", page, search, status],
+   queryFn: async () => {
+  console.log("🚀 Fetching plans...", { page, search, status });
+
+  const response = await PlanService.getPlans({
+    page,
+    search,
+    status,
+  });
+
+  console.log("✅ Raw response:", response);
+
+  const { data } = handleResponse(response);
+
+  console.log("📦 Parsed data:", data);
+
+  return data;
+},
     keepPreviousData: true,
-    onError: (error) => {
-      const message = handleError(error);
-      toast.error(message || "Failed to fetch Plans.");
-      console.error("Get Plans failed:", message);
-    },
   });
 }
+
 
 export function useCreatePlans() {
   return useMutation({

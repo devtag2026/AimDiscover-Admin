@@ -131,7 +131,7 @@ export default function PlansTable({
     );
   }
 
-  if (!plans.length) {
+  if (!plans) {
     return (
       <div className="flex items-center justify-center h-64 flex-col text-center">
         <Package className="w-10 h-10 text-[#6b8877] mb-2" />

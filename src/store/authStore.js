@@ -1,59 +1,49 @@
+// store/authStore.js
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 
 export const useAuthStore = create(
   persist(
-    (set, get) => ({
-
+    (set) => ({
       user: null,
-      token: null,
+      token: null, // Store token for API calls
       isAuthenticated: false,
-      isLoading: false,
-
-      setUser: (user) =>
-        set({
-          user,
-          isAuthenticated: !!user,
-        }),
-
-      setToken: (token) => set({ token }),
-
-      login: (user, token) => {
-        set({
-          user,
-          token,
+      isLoading: true,
+      
+      login: (userData, authToken) => {
+        set({ 
+          user: userData,
+          token: authToken,
           isAuthenticated: true,
-          isLoading: false,
+          isLoading: false 
         });
       },
-
+      
       logout: () => {
-        set({
+        set({ 
           user: null,
           token: null,
           isAuthenticated: false,
+          isLoading: false 
         });
-
-        localStorage.removeItem("auth-storage");
       },
-
-      updateUser: (updates) => {
-        const currentUser = get().user;
-        if (currentUser) {
-          set({
-            user: { ...currentUser, ...updates },
-          });
-        }
+      
+      // Initialize from localStorage
+      initialize: () => {
+        set({ isLoading: false });
       },
     }),
     {
       name: "auth-storage",
       storage: createJSONStorage(() => localStorage),
-      partialize: (state) => ({
-        user: state.user,
-        token: state.token,
-        isAuthenticated: state.isAuthenticated,
-      }),
+      
+      // This runs when hydration completes
+      onRehydrateStorage: () => (state) => {
+        console.log("✅ Auth state hydrated:", state);
+        if (state) {
+          state.initialize();
+        }
+      },
     }
   )
 );

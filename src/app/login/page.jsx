@@ -110,10 +110,11 @@ export default function LoginPage() {
             {/* Remember Me & Forgot Password */}
             <div className="flex items-center justify-between">
               <label className="flex items-center gap-2 cursor-pointer group">
-                <input
-                  type="checkbox"
-                  className="w-4 h-4 rounded border-[#1a2420] bg-[#0a0e0d] text-[#6ee7b7] focus:ring-[#6ee7b7] focus:ring-offset-0"
-                />
+              <input
+            type="checkbox"
+            className="w-4 h-4 rounded border-[#1a2420] bg-[#0a0e0d] text-[#6ee7b7] focus:ring-[#6ee7b7] focus:ring-offset-0"
+            {...register("rememberMe")}
+          />
                 <span className="text-[14px] text-[#9cb3a3] group-hover:text-[#6ee7b7] transition-colors">
                   Remember me
                 </span>
@@ -142,7 +143,7 @@ export default function LoginPage() {
         {/* Footer */}
         <div className="mt-6 text-center">
           <p className="text-[14px] text-[#6b8877]">
-            Don't have an account?{" "}
+            Don&apos;t have an account?{" "}
             <a href="/signup" className="text-[#6ee7b7] hover:text-[#a7f3d0] transition-colors font-medium">
               Sign up
             </a>

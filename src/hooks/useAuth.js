@@ -8,6 +8,19 @@ import { dashboardService } from "@/services/dashboardService";
 import { PlanService } from "@/services/planService";
 import { useAuthStore } from "@/store/authStore";
 
+
+export const useAuth = () =>
+  useAuthStore((state) => ({
+    user: state.user,
+    token: state.token,
+    isAuthenticated: state.isAuthenticated,
+    isLoading: state.isLoading,
+    login: state.login,
+    logout: state.logout,
+  }));
+
+
+
 export function useRegister() {
   return useMutation({
     mutationFn: AuthService.register,
@@ -25,15 +38,18 @@ export function useRegister() {
 
 export function useLogin() {
   const router = useRouter();
-
   const authLogin = useAuthStore((state) => state.login);
 
   return useMutation({
-    mutationFn: AuthService.login,
-    onSuccess: (response) => {
+    mutationFn: ({ email, password }) => {
+      return AuthService.login({ email, password });
+    },
+
+    onSuccess: (response, variables) => {
+      const { rememberMe } = variables;
+
       const { message, data } = handleResponse(response);
       const { user, accessToken } = data;
-
 
       const mappedUser = {
         id: user.id,
@@ -41,14 +57,23 @@ export function useLogin() {
         firstName: user.firstName ?? user.first_name,
         lastName: user.lastName ?? user.last_name,
         avatar: user.avatar,
-        role: (user.user_type || "admin"),
+        role: user.user_type || "admin",
         createdAt: user.createdAt ?? user.created_at,
       };
 
-      authLogin(mappedUser, accessToken);
+      authLogin(mappedUser, accessToken, rememberMe);
 
-      localStorage.setItem("token", accessToken);
-      localStorage.setItem("user_type", user.user_type);
+      if (rememberMe) {
+        localStorage.setItem("token", accessToken);
+        localStorage.setItem("user_type", user.user_type);
+        sessionStorage.removeItem("token");
+        sessionStorage.removeItem("user_type");
+      } else {
+        sessionStorage.setItem("token", accessToken);
+        sessionStorage.setItem("user_type", user.user_type);
+        localStorage.removeItem("token");
+        localStorage.removeItem("user_type");
+      }
 
       if (user.user_type === "admin") {
         toast.success(message || "Login successful!");
@@ -57,6 +82,7 @@ export function useLogin() {
         toast.error("Unauthorized access");
       }
     },
+
     onError: (error) => {
       const msg =
         error?.response?.data?.message ||
@@ -66,6 +92,7 @@ export function useLogin() {
     },
   });
 }
+
 
 export function useForgotPassword() {
   return useMutation({
@@ -128,8 +155,8 @@ export function useGetUsers({ page = 1, search = "", enabled = true } = {}) {
     },
     keepPreviousData: true,
     enabled,
-    staleTime: 0, // Always consider data stale
-    refetchOnMount: true, // Refetch when component mounts
+    staleTime: 0, 
+    refetchOnMount: true, 
     refetchOnWindowFocus: false,
     onError: (error) => {
       const message = handleError(error);
